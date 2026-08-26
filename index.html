@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<title>ESE Smart Revision</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f1117;color:#e8eaf0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:80px}
+
+/* HEADER */
+.header{background:#0a0a0f;border-bottom:1px solid #1e2130;padding:16px 16px 12px;position:sticky;top:0;z-index:10}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:18px;font-weight:900;letter-spacing:-0.5px;color:#fff}
+.logo span{color:#6366f1}
+.date-badge{font-size:11px;color:#6b7280;background:#1a1d27;padding:5px 10px;border-radius:20px}
+.days-left{margin-top:10px;background:linear-gradient(135deg,#1e1b4b,#1a1d27);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.days-left .num{font-size:28px;font-weight:900;color:#818cf8}
+.days-left .txt{font-size:12px;color:#9ca3af;line-height:1.4}
+.days-left .progress-wrap{flex:1;margin-left:14px}
+.days-bar-bg{height:6px;background:#1e2130;border-radius:6px;margin-top:6px}
+.days-bar-fill{height:6px;background:linear-gradient(90deg,#6366f1,#818cf8);border-radius:6px;transition:width 0.5s}
+
+/* NAV */
+nav{display:flex;background:#0a0a0f;border-bottom:1px solid #1e2130;position:sticky;top:97px;z-index:9}
+nav button{flex:1;padding:12px 4px;border:0;background:transparent;font-size:12px;font-weight:700;color:#4b5563;letter-spacing:0.3px;transition:color 0.2s}
+nav button.active{color:#818cf8;border-bottom:2px solid #6366f1}
+
+/* MAIN */
+main{padding:14px;max-width:680px;margin:auto}
+.section-label{font-size:11px;font-weight:800;color:#4b5563;letter-spacing:1.2px;text-transform:uppercase;margin:20px 0 10px}
+
+/* CARDS */
+.card{background:#161922;border:1px solid #1e2130;border-radius:16px;padding:14px;margin-bottom:10px}
+.card-accent{border-left:3px solid #6366f1}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:4px}
+.stat-box{background:#161922;border:1px solid #1e2130;border-radius:14px;padding:12px 10px;text-align:center}
+.stat-box.highlight{background:#1e1b4b;border-color:#312e81}
+.stat-num{font-size:26px;font-weight:900;color:#e8eaf0;line-height:1}
+.stat-num.purple{color:#818cf8}
+.stat-lbl{font-size:10px;color:#4b5563;margin-top:4px;letter-spacing:0.5px}
+
+/* TODAY SCHEDULE */
+.schedule-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #1a1d27}
+.schedule-item:last-child{border-bottom:0}
+.tick-btn{width:36px;height:36px;border-radius:12px;border:2px solid #2d3148;background:#1a1d27;display:grid;place-items:center;font-size:16px;flex:none;cursor:pointer;transition:all 0.2s}
+.tick-btn.done{background:#4f46e5;border-color:#6366f1;color:white}
+.tick-btn.grace{background:#0f3a2a;border-color:#065f46;color:#34d399}
+.tick-btn.urgent{border-color:#dc2626;animation:pulse-border 2s infinite}
+@keyframes pulse-border{0%,100%{border-color:#dc2626}50%{border-color:#7f1d1d}}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:700;color:#e8eaf0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-sub{font-size:11px;color:#4b5563;margin-top:2px}
+.item-meta{font-size:11px;margin-top:3px}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.3px}
+.pill.overdue{background:#450a0a;color:#fca5a5}
+.pill.due{background:#1e1b4b;color:#a5b4fc}
+.pill.grace{background:#052e16;color:#86efac}
+.pill.fresh{background:#0c2a20;color:#6ee7b7}
+.pill.upcoming{background:#1a1d27;color:#6b7280}
+.r-badge{font-size:11px;font-weight:800;color:#818cf8;background:#1e1b4b;padding:4px 9px;border-radius:20px;white-space:nowrap}
+
+/* PRIORITY INDICATOR */
+.priority-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.p-high{background:#dc2626}.p-med{background:#f59e0b}.p-low{background:#10b981}.p-grace{background:#34d399}
+
+/* TOPIC LIST */
+.topic-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1a1d27}
+.topic-row:last-child{border:0}
+.t-check{width:28px;height:28px;border-radius:9px;border:2px solid #2d3148;background:#1a1d27;display:grid;place-items:center;font-size:13px;flex:none;cursor:pointer;transition:all 0.15s}
+.t-check.r1{border-color:#6366f1}.t-check.r2{border-color:#818cf8;background:#1e1b4b}.t-check.r3{border-color:#a5b4fc;background:#231f5b}.t-check.r4{border-color:#c7d2fe}.t-check.done-full{background:#4f46e5;border-color:#6366f1;color:white}
+.t-name{font-size:13px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-status{font-size:10px;color:#4b5563;margin-top:1px}
+
+/* CHAPTER STATUS BADGE */
+.ch-status{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.ch-locked{background:#1a1d27;color:#4b5563}
+.ch-grace{background:#052e16;color:#86efac}
+.ch-cooldown{background:#1c1a0e;color:#fbbf24}
+.ch-active{background:#1e1b4b;color:#818cf8}
+.ch-done{background:#0a2a1e;color:#34d399}
+
+/* LOCK / UNLOCK TOGGLE */
+.lock-toggle-btn{width:100%;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #2d3148;background:#1a1d27;color:#9ca3af;transition:all 0.15s}
+.lock-toggle-btn.unlocked{background:#052e16;border-color:#065f46;color:#86efac}
+.lock-toggle-btn.locked{background:#1a1d27;border-color:#2d3148;color:#818cf8}
+.lock-toggle-btn:active{transform:scale(0.98)}
+
+/* PROGRESS BARS */
+.prog-wrap{height:8px;background:#1a1d27;border-radius:8px;margin-top:6px}
+.prog-fill{height:8px;border-radius:8px;transition:width 0.4s}
+.prog-purple{background:linear-gradient(90deg,#4f46e5,#818cf8)}
+.prog-green{background:linear-gradient(90deg,#059669,#34d399)}
+.prog-amber{background:linear-gradient(90deg,#d97706,#fbbf24)}
+
+/* ADD CHAPTER */
+.add-form{display:grid;gap:10px}
+select,input[type=text],input[type=date],input[type=number]{width:100%;padding:11px 13px;border:1px solid #2d3148;border-radius:11px;font-size:14px;background:#1a1d27;color:#e8eaf0;outline:none}
+select:focus,input:focus{border-color:#6366f1}
+select option{background:#1a1d27}
+.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer;width:100%;transition:all 0.2s}
+.btn-primary{background:linear-gradient(135deg,#4f46e5,#6366f1);color:white}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{background:#1a1d27;color:#9ca3af;border:1px solid #2d3148}
+.btn-sm{padding:7px 14px;font-size:12px;width:auto;border-radius:9px}
+.row{display:flex;gap:8px}
+.row>.btn{flex:1}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:#4b5563}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-title{font-size:15px;font-weight:700;color:#6b7280;margin-bottom:6px}
+
+/* NOTIFICATION BANNER */
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.banner-warn{background:#2d1b00;border:1px solid #78350f}
+.banner-info{background:#1e1b4b;border:1px solid #312e81}
+.banner-success{background:#052e16;border:1px solid #065f46}
+.banner-icon{font-size:20px;flex:none}
+.banner-text{font-size:12px;line-height:1.5;color:#d1d5db}
+.banner-title{font-weight:700;font-size:13px;color:#e8eaf0;margin-bottom:2px}
+
+/* STREAK */
+.streak-box{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.streak-dot{width:24px;height:24px;border-radius:6px;background:#1a1d27;display:grid;place-items:center;font-size:10px}
+.streak-dot.hit{background:#4f46e5}
+.streak-dot.today{background:#6366f1;box-shadow:0 0 8px #6366f144}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:#00000088;z-index:50;align-items:flex-end}
+.modal-bg.open{display:flex}
+.modal{background:#161922;border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-height:90vh;overflow-y:auto;border-top:1px solid #2d3148}
+.modal-title{font-size:16px;font-weight:800;margin-bottom:4px}
+.modal-sub{font-size:12px;color:#4b5563;margin-bottom:16px}
+.close-btn{float:right;font-size:20px;background:none;border:none;color:#4b5563;cursor:pointer;line-height:1;margin:-4px -4px 0 0}
+.label{font-size:11px;font-weight:700;color:#6b7280;letter-spacing:0.5px;margin-bottom:5px}
+
+/* TABS WITHIN */
+.inner-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.inner-tab{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #2d3148;color:#6b7280;background:#1a1d27}
+.inner-tab.active{background:#4f46e5;border-color:#6366f1;color:white}
+
+/* SCROLLABLE SUBJECT LIST */
+.subject-pill-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+.subject-pill-row::-webkit-scrollbar{display:none}
+.subject-pill{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;border:1px solid #2d3148;color:#6b7280;background:#1a1d27;flex:none}
+.subject-pill.active{background:#1e1b4b;border-color:#6366f1;color:#818cf8}
+.subject-pill.comp{background:#0a2a1e;border-color:#065f46;color:#34d399}
+
+.hide{display:none}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.divider{height:1px;background:#1e2130;margin:8px 0}
+
+/* EXAM COUNTDOWN RING */
+.countdown-ring{display:flex;align-items:center;gap:16px;padding:12px 0}
+.ring-wrap{position:relative;width:72px;height:72px;flex:none}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:#1e2130;stroke-width:6}
+.ring-fill{fill:none;stroke:#6366f1;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 0.5s}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-num{font-size:18px;font-weight:900;color:#818cf8;line-height:1}
+.ring-unit{font-size:9px;color:#4b5563}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">ESE<span>smart</span></div>
+    <div class="date-badge" id="hdrDate"></div>
+  </div>
+  <div class="days-left" id="examCountdown"></div>
+</div>
+
+<nav>
+  <button class="active" onclick="showTab('today',this)">📅 Today</button>
+  <button onclick="showTab('chapters',this)">📖 Chapters</button>
+  <button onclick="showTab('all',this)">🗂️ All Topics</button>
+  <button onclick="showTab('stats',this)">📊 Progress</button>
+</nav>
+
+<main>
+
+<!-- TODAY TAB -->
+<section id="todayTab">
+  <div id="banners"></div>
+
+  <div class="stat-grid">
+    <div class="stat-box highlight"><div class="stat-num purple" id="todayStat">0</div><div class="stat-lbl">TODAY'S TASKS</div></div>
+    <div class="stat-box"><div class="stat-num" id="doneStat">0</div><div class="stat-lbl">DONE TODAY</div></div>
+    <div class="stat-box"><div class="stat-num" id="streakStat">0</div><div class="stat-lbl">DAY STREAK 🔥</div></div>
+    <div class="stat-box"><div class="stat-num" id="totalDone">0</div><div class="stat-lbl">TOTAL REVISIONS</div></div>
+  </div>
+
+  <div class="section-label">Today's Schedule</div>
+  <div class="card" id="todayList"></div>
+
+  <div class="section-label" id="upcomingLabel" style="display:none">Coming Up (Next 3 Days)</div>
+  <div class="card" id="upcomingList" style="display:none"></div>
+</section>
+
+<!-- CHAPTERS TAB -->
+<section id="chaptersTab" class="hide">
+  <div class="banner banner-info">
+    <div class="banner-icon">💡</div>
+    <div class="banner-text">
+      <div class="banner-title">How it works</div>
+      Mark a chapter complete → 3-day focus window → 10-day cooldown → Spaced revision: Day 1, 7, 21, 45, 90
+    </div>
+  </div>
+  <div class="banner banner-success" style="margin-bottom:10px" id="activeSubjectsBanner"></div>
+  <button class="btn btn-primary" onclick="openAddModal()" style="margin-bottom:14px">+ Mark Chapter as Completed</button>
+  <div class="section-label">Your Chapters</div>
+  <div id="chapterList"></div>
+</section>
+
+<!-- ALL TOPICS TAB -->
+<section id="allTab" class="hide">
+  <div class="subject-pill-row" id="subjectPills"></div>
+  <input type="text" id="searchBox" placeholder="Search topic..." oninput="renderAll()" style="margin-bottom:10px">
+  <div id="allList"></div>
+</section>
+
+<!-- STATS TAB -->
+<section id="statsTab" class="hide">
+  <div class="card" style="margin-bottom:10px">
+    <div class="countdown-ring" id="examRing"></div>
+    <div class="divider"></div>
+    <div class="topline"><span style="font-size:13px;font-weight:700">Overall Progress</span><span id="overallPct" style="font-size:13px;font-weight:800;color:#818cf8">0%</span></div>
+    <div class="prog-wrap" style="margin-top:8px"><div class="prog-fill prog-purple" id="overallBar" style="width:0%"></div></div>
+    <p style="font-size:11px;color:#4b5563;margin:6px 0 0" id="overallText"></p>
+  </div>
+
+  <div class="section-label">Last 14 Days Activity</div>
+  <div class="card" style="padding:12px">
+    <div class="streak-box" id="streakDots"></div>
+  </div>
+
+  <div class="section-label">By Subject</div>
+  <div id="subjectStats"></div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="topline"><b style="font-size:13px">💾 Storage Status</b><span id="storageStatus" style="font-size:11px;color:#34d399">Checking…</span></div>
+    <p style="font-size:11px;color:#4b5563;margin:6px 0 0" id="storageDetail"></p>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="topline"><b style="font-size:13px">Exam Date</b></div>
+    <p style="font-size:11px;color:#4b5563;margin:4px 0 10px">Set your ESE exam date for countdown</p>
+    <input type="date" id="examDateInput" onchange="saveExamDate()" style="margin-bottom:8px">
+    <div class="divider"></div>
+    <p style="font-size:11px;color:#4b5563;margin:8px 0 4px">Spaced revision intervals (days)</p>
+    <div class="row" style="margin-top:6px">
+      <input type="text" id="spacingInput" placeholder="1,7,21,45,90">
+      <button class="btn btn-primary btn-sm" onclick="saveSpacing()" style="width:auto">Save</button>
+    </div>
+    <div class="divider" style="margin-top:12px"></div>
+    <button class="btn btn-secondary" onclick="exportData()" style="margin-top:8px;font-size:12px">📤 Export Backup</button>
+    <button class="btn btn-secondary" onclick="importData()" style="margin-top:8px;font-size:12px">📥 Restore from Backup</button>
+    <button class="btn btn-secondary" onclick="resetData()" style="margin-top:8px;font-size:12px;color:#ef4444">🗑️ Reset All Records</button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+</section>
+
+</main>
+
+<!-- ADD CHAPTER MODAL -->
+<div class="modal-bg" id="addModal" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+  <button class="close-btn" onclick="closeModal()">✕</button>
+  <div class="modal-title">✅ Chapter Completed</div>
+  <div class="modal-sub">Mark chapter(s) you just finished learning</div>
+  <div class="add-form">
+    <div>
+      <div class="label">SUBJECT</div>
+      <select id="modalSubject" onchange="populateTopics()"></select>
+    </div>
+    <div>
+      <div class="label">CHAPTERS / TOPICS (select all you completed)</div>
+      <div id="topicCheckboxes" style="display:grid;gap:6px;max-height:200px;overflow-y:auto;padding:4px 0"></div>
+    </div>
+    <div>
+      <div class="label">COMPLETED ON</div>
+      <input type="date" id="modalDate">
+    </div>
+    <button class="btn btn-primary" onclick="addChapters()">Mark as Completed →</button>
+  </div>
+</div>
+</div>
+
+<!-- TOPIC DETAIL MODAL -->
+<div class="modal-bg" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
+<div class="modal">
+  <button class="close-btn" onclick="closeDetailModal()">✕</button>
+  <div class="modal-title" id="detailTitle"></div>
+  <div class="modal-sub" id="detailSub"></div>
+  <div id="detailBody"></div>
+</div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const TOPICS = [
+["Fluid Mechanics","Introduction"],["Fluid Mechanics","Manometry"],["Fluid Mechanics","Hydrostatic Force"],["Fluid Mechanics","Buoyancy and Floatation"],["Fluid Mechanics","Fluid Kinematics"],["Fluid Mechanics","Fluid Dynamics and Flow Measurements"],["Fluid Mechanics","Viscous Flow of Incompressible Fluid"],["Fluid Mechanics","Flow Through Pipes"],["Fluid Mechanics","Vortex Motion"],["Fluid Mechanics","Boundary Layer Theory"],["Fluid Mechanics","Turbulent Flow"],["Fluid Mechanics","Dimensional Analysis"],["Fluid Mechanics","Impact of Jet"],["Fluid Mechanics","Hydraulic Turbines"],["Fluid Mechanics","Hydraulic Pumps"],
+["Heat Transfer","Conduction"],["Heat Transfer","Convection"],["Heat Transfer","Heat Exchanger"],["Heat Transfer","Radiation"],
+["Basic Thermodynamics","Basic Concepts"],["Basic Thermodynamics","Energy Interaction"],["Basic Thermodynamics","First Law of Thermodynamics"],["Basic Thermodynamics","First Law Applied to Flow Process"],["Basic Thermodynamics","Second Law of Thermodynamics"],["Basic Thermodynamics","Entropy"],["Basic Thermodynamics","Available Energy, Availability and Irreversibility"],["Basic Thermodynamics","Properties of Pure Substance"],["Basic Thermodynamics","Properties of Gases and Gas Mixture"],["Basic Thermodynamics","Thermodynamic Relations, Equilibrium and Stability"],
+["Power Plant Engg.","Power Plant Economics"],["Power Plant Engg.","Fuel and Combustion"],["Power Plant Engg.","Boiler / Analysis Steam Cycle"],["Power Plant Engg.","Steam Nozzle and Turbine"],["Power Plant Engg.","Gas Turbine Power Plant"],["Power Plant Engg.","Compressors"],
+["Refrigeration & Air-conditioning","Refrigeration"],["Refrigeration & Air-conditioning","Air-Conditioning"],
+["I.C. Engine","Air Standard Cycle"],["I.C. Engine","Combustion of Air Fuel Mixture"],["I.C. Engine","Engine Performance Parameter"],["I.C. Engine","Fuel Quality"],
+["Theory of Machines","Mechanism and Machines"],["Theory of Machines","Velocity Analysis"],["Theory of Machines","Acceleration Analysis"],["Theory of Machines","Cam"],["Theory of Machines","Gear"],["Theory of Machines","Gear Train"],["Theory of Machines","Flywheel"],["Theory of Machines","Balancing"],["Theory of Machines","Governors"],["Theory of Machines","Vibration"],
+["Machine Design","Power Screws"],["Machine Design","Rolling Contact Bearing"],["Machine Design","Sliding Contact Bearing"],["Machine Design","Design Against Static Load"],["Machine Design","Welded and Riveted Joint"],["Machine Design","Chain Drive"],["Machine Design","Friction Clutches"],["Machine Design","Belt Drive"],["Machine Design","Shafts, Keys and Couplings"],["Machine Design","Design of Spur Gear"],
+["Strength of Materials","Properties of Metals, Stress, Strain"],["Strength of Materials","Shear Force and Bending Moment"],["Strength of Materials","Torsion of Shaft"],["Strength of Materials","Principal Stresses / Principal Strains"],["Strength of Materials","Theory of Failure"],["Strength of Materials","Columns"],["Strength of Materials","Springs"],["Strength of Materials","Pressure Vessels"],["Strength of Materials","Deflection of Beam"],
+["Material Science & Production Engg.","Material Science"],["Material Science & Production Engg.","Welding"],["Material Science & Production Engg.","Metal Casting"],["Material Science & Production Engg.","Metal Cutting and Machine Tools"],["Material Science & Production Engg.","Metal Forming"],["Material Science & Production Engg.","Metrology"],
+["Industrial Engg.","Break-Even Analysis"],["Industrial Engg.","Inventory / Inventory Control"],["Industrial Engg.","Forecasting"],["Industrial Engg.","Queueing Theory"],["Industrial Engg.","Line Balancing"],["Industrial Engg.","PERT and CPM"],["Industrial Engg.","Quality Control and Analysis"],["Industrial Engg.","Work Study"],["Industrial Engg.","Material Requirement Planning (MRP)"],["Industrial Engg.","Production Planning and Control"],["Industrial Engg.","Linear Programming"],
+["Engineering Mechanics","Force System and Equilibrium"],["Engineering Mechanics","Friction"],["Engineering Mechanics","Centroid and Moment of Inertia"],["Engineering Mechanics","Kinematics of Particles"],["Engineering Mechanics","Kinetics of Particles"],["Engineering Mechanics","Kinematics of Rigid Bodies"],["Engineering Mechanics","Kinetics of Rigid Bodies"],["Engineering Mechanics","Virtual Work"],
+["Robotics & Mechatronics","Mechatronics"],["Robotics & Mechatronics","Sensors and Other Devices"],["Robotics & Mechatronics","Actuators and Stepper Motor"],["Robotics & Mechatronics","Control System"],["Robotics & Mechatronics","Robotics"],
+["Renewable Sources of Energy","Solar Energy"],["Renewable Sources of Energy","Radiation Optics"],["Renewable Sources of Energy","Geothermal Energy"],["Renewable Sources of Energy","PV Cell"],["Renewable Sources of Energy","Fuel Cell"],["Renewable Sources of Energy","Wind Energy"],["Renewable Sources of Energy","Biomass Energy"],["Renewable Sources of Energy","Tidal Energy"],["Renewable Sources of Energy","Ocean Thermal Energy Conversion"]
+];
+
+// ── ACTIVE SUBJECTS (self-service lock/unlock, saved on device) ────────────────
+// Starting defaults — after this, use the 🔒/🔓 button on each subject in the
+// Chapters tab to unlock a subject once its chapters are done in class.
+const DEFAULT_ACTIVE_SUBJECTS = [
+  "Material Science & Production Engg.",
+  "Heat Transfer",
+  "Theory of Machines",
+  "Machine Design",
+  "Industrial Engg.",
+  "Fluid Mechanics"
+];
+let ACTIVE_SUBJECTS = JSON.parse(localStorage.getItem('ese_active_subjects') || 'null') || [...DEFAULT_ACTIVE_SUBJECTS];
+function saveActiveSubjects(){ localStorage.setItem('ese_active_subjects', JSON.stringify(ACTIVE_SUBJECTS)); }
+function toggleSubjectLock(s) {
+  if(ACTIVE_SUBJECTS.includes(s)) {
+    if(!confirm(`Lock "${s}"?\n\nIt will stop appearing in Today's revision schedule. Nothing already tracked is deleted — you can unlock it again anytime.`)) return;
+    ACTIVE_SUBJECTS = ACTIVE_SUBJECTS.filter(x=>x!==s);
+  } else {
+    ACTIVE_SUBJECTS = [...ACTIVE_SUBJECTS, s];
+  }
+  saveActiveSubjects();
+  renderAll2();
+}
+// All subjects (for All Topics tab visibility)
+const SUBJECTS = [...new Set(TOPICS.map(x=>x[0]))];
+
+// ── PERSISTENT STORAGE (localStorage — survives phone off, browser close, reopen) ──
+let db           = JSON.parse(localStorage.getItem('ese_db2')       || '{}');
+let spacing      = JSON.parse(localStorage.getItem('ese_spacing2')  || '[1,7,21,45,90]');
+let examDate     =            localStorage.getItem('ese_exam')       || '';
+let activityLog  = JSON.parse(localStorage.getItem('ese_activity')  || '[]');
+let selectedSubjectFilter = 'all';
+
+// Auto-save on every visibility change (tab switch / phone lock)
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState==='hidden') {
+    localStorage.setItem('ese_db2', JSON.stringify(db));
+    localStorage.setItem('ese_activity', JSON.stringify(activityLog));
+  }
+});
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const key = (s,t) => s + '|||' + t;
+const todayStr = () => { let d=new Date(); return d.toISOString().slice(0,10); };
+const addDays = (s, n) => { let d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const daysBetween = (a,b) => Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/(1000*86400));
+const fmt = d => new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+const esc = x => x.replace(/'/g,"\\'");
+const save = () => localStorage.setItem('ese_db2', JSON.stringify(db));
+
+function topicState(k) {
+  let r = db[k]; if(!r) return null;
+  let td = todayStr();
+  let graceEnd = addDays(r.completedOn, 3);   // first 3 days: focus window
+  let coolEnd   = addDays(r.completedOn, 13);  // days 4-13: cooldown (10 days)
+  let phase = td <= graceEnd ? 'grace' : td <= coolEnd ? 'cooldown' : 'active';
+  return { ...r, phase, graceEnd, coolEnd };
+}
+
+function nextRevDate(k) {
+  let r = db[k]; if(!r) return null;
+  let st = topicState(k);
+  if(st.phase !== 'active') return null; // not yet due
+  let n = r.revisions.length;
+  if(n >= spacing.length) {
+    // completed all revisions — schedule one more per 90 days
+    let last = r.revisions[n-1];
+    return addDays(last, 90);
+  }
+  // first revision starts from cooldown end + spacing[0]
+  if(n === 0) return addDays(r.completedOn, 13 + spacing[0]);
+  let last = r.revisions[n-1];
+  return addDays(last, spacing[n] ?? spacing[spacing.length-1]);
+}
+
+function isRevDone(k) {
+  let td = todayStr();
+  let r = db[k]; if(!r) return false;
+  return r.revisions.includes(td);
+}
+
+function revisionsDone() {
+  return TOPICS.filter(([s,t]) => isRevDone(key(s,t))).length;
+}
+
+// ── SMART SCHEDULER ───────────────────────────────────────────────────────────
+// Returns sorted list of what to revise today — only from ACTIVE_SUBJECTS
+function getSchedule(dateStr) {
+  let td = dateStr || todayStr();
+  let due = [], overdue = [], upcoming3 = [];
+
+  TOPICS.forEach(([s,t]) => {
+    if(!ACTIVE_SUBJECTS.includes(s)) return; // 🔒 only unlocked subjects
+    let k = key(s,t); let st = topicState(k);
+    if(!st || st.phase !== 'active') return;
+    let nd = nextRevDate(k);
+    if(!nd) return;
+    if(nd < td) overdue.push({s,t,k,nd,urgency: daysBetween(nd,td)});
+    else if(nd === td) due.push({s,t,k,nd,urgency:0});
+    else if(nd <= addDays(td,3)) upcoming3.push({s,t,k,nd,urgency: -daysBetween(td,nd)});
+  });
+
+  // Sort overdue by how long overdue (most overdue first)
+  overdue.sort((a,b) => b.urgency - a.urgency);
+  due.sort((a,b) => (db[a.k]?.revisions?.length||0) - (db[b.k]?.revisions?.length||0));
+  upcoming3.sort((a,b) => a.nd.localeCompare(b.nd));
+
+  return { overdue, due, upcoming3 };
+}
+
+// Cap daily load to 2 topics as per preference
+function getDailyTopics() {
+  let { overdue, due, upcoming3 } = getSchedule();
+  let all = [...overdue, ...due];
+  // If less than 2, pull from upcoming to fill
+  if(all.length < 2 && upcoming3.length) all.push(...upcoming3.slice(0, 2-all.length));
+  return { primary: all.slice(0,2), extra: all.slice(2), upcoming3, overdue, due };
+}
+
+// ── STREAK ────────────────────────────────────────────────────────────────────
+function updateActivityLog() {
+  let td = todayStr();
+  let cnt = revisionsDone();
+  let idx = activityLog.findIndex(x=>x.date===td);
+  if(idx>=0) activityLog[idx].count = cnt;
+  else if(cnt>0) activityLog.push({date:td,count:cnt});
+  localStorage.setItem('ese_activity', JSON.stringify(activityLog));
+}
+
+function getStreak() {
+  let td = todayStr();
+  let set = new Set(activityLog.filter(x=>x.count>0).map(x=>x.date));
+  let streak=0, d=td;
+  // Today might not be done yet — start from yesterday
+  d = addDays(td,-1);
+  while(set.has(d)) { streak++; d=addDays(d,-1); }
+  // Add today if done
+  if(set.has(td)) streak++;
+  return streak;
+}
+
+// ── RECORD REVISION ───────────────────────────────────────────────────────────
+function markRevision(k) {
+  let td = todayStr();
+  if(!db[k]) return;
+  if(!db[k].revisions.includes(td)) db[k].revisions.push(td);
+  save(); updateActivityLog(); renderAll2();
+}
+function unmarkRevision(k) {
+  let td = todayStr();
+  if(!db[k]) return;
+  db[k].revisions = db[k].revisions.filter(x=>x!==td);
+  save(); updateActivityLog(); renderAll2();
+}
+
+// ── RENDER TODAY ──────────────────────────────────────────────────────────────
+function renderToday() {
+  updateActivityLog();
+  let td = todayStr();
+  let {primary, extra, upcoming3, overdue, due} = getDailyTopics();
+  let doneToday = revisionsDone();
+  let streak = getStreak();
+
+  document.getElementById('todayStat').textContent = primary.length + extra.length;
+  document.getElementById('doneStat').textContent = doneToday;
+  document.getElementById('streakStat').textContent = streak;
+  document.getElementById('totalDone').textContent = Object.values(db).reduce((a,r)=>a+r.revisions.length,0);
+
+  // Banners
+  let banners = '';
+  if(overdue.length) banners += `<div class="banner banner-warn"><div class="banner-icon">⚠️</div><div class="banner-text"><div class="banner-title">${overdue.length} topic${overdue.length>1?'s':''} overdue</div>Catch up on these first — they're falling behind your spaced schedule.</div></div>`;
+  let graceTopics = TOPICS.filter(([s,t])=>{ let st=topicState(key(s,t)); return st&&st.phase==='grace'; });
+  if(graceTopics.length) banners += `<div class="banner banner-success"><div class="banner-icon">✨</div><div class="banner-text"><div class="banner-title">${graceTopics.length} topic${graceTopics.length>1?'s':''} in 3-day focus window</div>${graceTopics.map(([s,t])=>t).join(', ')} — revise freely, not in main schedule yet.</div></div>`;
+  let coolTopics = TOPICS.filter(([s,t])=>{ let st=topicState(key(s,t)); return st&&st.phase==='cooldown'; });
+  if(coolTopics.length) banners += `<div class="banner banner-info"><div class="banner-icon">⏳</div><div class="banner-text"><div class="banner-title">${coolTopics.length} topic${coolTopics.length>1?'s':''} in cooldown</div>Spaced revision will begin in a few days for: ${coolTopics.map(([s,t])=>t).join(', ')}.</div></div>`;
+  document.getElementById('banners').innerHTML = banners;
+
+  // Primary schedule
+  let html = '';
+  if(!primary.length) {
+    html = `<div class="empty"><div class="empty-icon">🎉</div><div class="empty-title">All caught up today!</div><div style="font-size:12px">No revisions due. Solid work.</div></div>`;
+  } else {
+    primary.forEach(item => {
+      let done = isRevDone(item.k);
+      let revN = (db[item.k]?.revisions?.length||0)+1;
+      let isOver = item.nd < td;
+      let daysOver = isOver ? daysBetween(item.nd, td) : 0;
+      let pillClass = isOver ? 'overdue' : 'due';
+      let pillText = isOver ? `${daysOver}d overdue` : 'Due today';
+      html += `<div class="schedule-item">
+        <button class="tick-btn ${done?'done':''} ${isOver&&!done?'urgent':''}" onclick="${done?'unmarkRevision':'markRevision'}('${esc(item.k)}')">${done?'✓':'○'}</button>
+        <div class="item-info" onclick="showDetail('${esc(item.s)}','${esc(item.t)}')">
+          <div class="item-name">${item.t}</div>
+          <div class="item-sub">${item.s}</div>
+          <div class="item-meta"><span class="pill ${pillClass}">${pillText}</span></div>
+        </div>
+        <span class="r-badge">R${Math.min(revN,spacing.length)}</span>
+      </div>`;
+    });
+    if(extra.length) {
+      html += `<div style="padding:8px 0 4px;font-size:11px;font-weight:700;color:#4b5563;letter-spacing:0.5px;text-transform:uppercase">+ ${extra.length} more overdue (do if time allows)</div>`;
+      extra.forEach(item => {
+        let done = isRevDone(item.k);
+        html += `<div class="schedule-item" style="opacity:0.7">
+          <button class="tick-btn ${done?'done':''}" onclick="${done?'unmarkRevision':'markRevision'}('${esc(item.k)}')">${done?'✓':'○'}</button>
+          <div class="item-info" onclick="showDetail('${esc(item.s)}','${esc(item.t)}')">
+            <div class="item-name">${item.t}</div>
+            <div class="item-sub">${item.s}</div>
+            <div class="item-meta"><span class="pill overdue">${daysBetween(item.nd,td)}d overdue</span></div>
+          </div>
+          <span class="r-badge">R${Math.min((db[item.k]?.revisions?.length||0)+1,spacing.length)}</span>
+        </div>`;
+      });
+    }
+  }
+  document.getElementById('todayList').innerHTML = html;
+
+  // Upcoming preview
+  let upHtml = '';
+  upcoming3.filter(x=>!primary.includes(x)&&!extra.includes(x)).forEach(item=>{
+    let daysAway = daysBetween(td, item.nd);
+    upHtml += `<div class="schedule-item">
+      <div class="priority-dot p-low" style="margin-left:14px"></div>
+      <div class="item-info">
+        <div class="item-name">${item.t}</div>
+        <div class="item-sub">${item.s}</div>
+        <div class="item-meta"><span class="pill upcoming">In ${daysAway} day${daysAway>1?'s':''} (${fmt(item.nd)})</span></div>
+      </div>
+      <span class="r-badge">R${Math.min((db[item.k]?.revisions?.length||0)+1,spacing.length)}</span>
+    </div>`;
+  });
+  let ul = document.getElementById('upcomingList');
+  let lb = document.getElementById('upcomingLabel');
+  if(upHtml) { ul.innerHTML=upHtml; ul.style.display=''; lb.style.display=''; }
+  else { ul.style.display='none'; lb.style.display='none'; }
+}
+
+// ── CHAPTERS TAB ──────────────────────────────────────────────────────────────
+function renderChapters() {
+  let td = todayStr();
+
+  // Dynamic banner showing which subjects are currently unlocked
+  let bannerEl = document.getElementById('activeSubjectsBanner');
+  if(bannerEl) {
+    bannerEl.innerHTML = `<div class="banner-icon">🔓</div>
+      <div class="banner-text">
+        <div class="banner-title">Unlocked for revision (${ACTIVE_SUBJECTS.length}/${SUBJECTS.length})</div>
+        ${ACTIVE_SUBJECTS.length ? ACTIVE_SUBJECTS.join(' · ') : 'None yet'} — tap the button on any subject below to lock or unlock it yourself, right when a chapter finishes in class.
+      </div>`;
+  }
+
+  let html = '';
+  SUBJECTS.forEach(s => {
+    let isActive = ACTIVE_SUBJECTS.includes(s);
+    let ts = TOPICS.filter(x=>x[0]===s);
+    let anyAdded = ts.some(([ss,t])=>db[key(ss,t)]);
+    let col = !isActive ? `<span class="ch-status ch-locked">🔒 Locked</span>` :
+              anyAdded ? `<span class="ch-status ch-active">✅ In Progress</span>` :
+              `<span class="ch-status ch-grace">🔓 Unlocked</span>`;
+    let toggleBtn = `<button class="lock-toggle-btn ${isActive?'unlocked':'locked'}" onclick="toggleSubjectLock('${esc(s)}')">${isActive?'🔓 Unlocked for revision — tap to lock':'🔒 Locked — tap to unlock for revision'}</button>`;
+    // Dim locked subjects
+    let opacity = isActive ? '1' : '0.5';
+    html += `<div class="card" style="margin-bottom:10px;opacity:${opacity}">
+      <div class="topline" style="margin-bottom:10px">
+        <b style="font-size:13px">${s}</b>${col}
+      </div>
+      ${toggleBtn}`;
+    // Only render topics for active subjects
+    if(!isActive) { html += `<div style="font-size:11px;color:#4b5563;padding:8px 0 0">Locked — won't show up in Today's revision schedule until you unlock it once this subject's chapters are done in class.</div></div>`; return; }
+    html += `<div class="divider" style="margin:10px 0 6px"></div>`;
+    ts.forEach(([ss,t]) => {
+      let k = key(ss,t); let st = topicState(k);
+      let badge='', nd='';
+      if(!st) {
+        badge=`<span class="ch-status ch-locked">Not added</span>`;
+      } else if(st.phase==='grace') {
+        let d=daysBetween(td,st.graceEnd); badge=`<span class="ch-status ch-grace">Focus window (${d}d left)</span>`;
+      } else if(st.phase==='cooldown') {
+        let d=daysBetween(td,st.coolEnd); badge=`<span class="ch-status ch-cooldown">Cooldown (${d}d)</span>`;
+      } else {
+        let rev=st.revisions.length; let n=nextRevDate(k);
+        badge=`<span class="ch-status ch-active">R${rev} done</span>`;
+        nd=n?`<span style="font-size:10px;color:#4b5563">Next: ${fmt(n)}</span>`:'';
+      }
+      let delBtn = st?`<button onclick="deleteChapter('${esc(k)}')" style="background:none;border:none;color:#374151;font-size:12px;cursor:pointer;padding:2px 6px">✕</button>`:'';
+      html += `<div class="topic-row">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700">${t}</div>
+          <div style="margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${nd}</div>
+        </div>${delBtn}
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('chapterList').innerHTML = html;
+}
+
+function deleteChapter(k) {
+  if(!confirm('Remove this chapter from tracking? All revision history will be lost.')) return;
+  delete db[k]; save(); renderAll2();
+}
+
+// ── ALL TOPICS TAB ────────────────────────────────────────────────────────────
+function renderAll() {
+  let q = document.getElementById('searchBox').value.toLowerCase();
+  let td = todayStr();
+  let html = '';
+  let groups = {};
+  TOPICS.forEach(([s,t]) => {
+    if(selectedSubjectFilter!=='all' && s!==selectedSubjectFilter) return;
+    if(q && !t.toLowerCase().includes(q) && !s.toLowerCase().includes(q)) return;
+    (groups[s]??=[]).push(t);
+  });
+  Object.entries(groups).forEach(([s,ts]) => {
+    html += `<div class="section-label">${s}</div><div class="card">`;
+    ts.forEach(t => {
+      let k=key(s,t); let st=topicState(k);
+      let revN=st?st.revisions.length:0; let maxR=spacing.length;
+      let nd=st?nextRevDate(k):null;
+      let done=isRevDone(k);
+      let statusText='', cls='';
+      if(!st){statusText='Not started';cls='';}
+      else if(st.phase==='grace'){statusText='Focus window';cls='r1';}
+      else if(st.phase==='cooldown'){statusText='Cooldown';cls='r1';}
+      else if(nd&&nd<td){statusText=`Overdue ${daysBetween(nd,td)}d`;cls='r1';}
+      else if(nd&&nd===td){statusText='Due today';cls='r2';}
+      else if(nd){statusText=`Next ${fmt(nd)}`;cls='r'+(Math.min(revN,3)+1);}
+      else{statusText='Complete';cls='done-full';}
+      html+=`<div class="topic-row">
+        <div class="t-check ${cls} ${done?'done-full':''}" onclick="toggleRevToday('${esc(s)}','${esc(t)}')">${done?'✓':revN>0?revN:''}</div>
+        <div style="flex:1;min-width:0" onclick="showDetail('${esc(s)}','${esc(t)}')">
+          <div class="t-name">${t}</div>
+          <div class="t-status">${statusText}</div>
+        </div>
+        <span style="font-size:10px;color:#4b5563">${revN}/${maxR}</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('allList').innerHTML = html || '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No topics found</div></div>';
+}
+
+function toggleRevToday(s,t) {
+  let k=key(s,t);
+  if(!db[k]) { alert('Add this chapter first from the Chapters tab.'); return; }
+  if(isRevDone(k)) unmarkRevision(k); else markRevision(k);
+}
+
+function setupSubjectPills() {
+  let html = `<div class="subject-pill ${selectedSubjectFilter==='all'?'active':''}" onclick="setFilter('all')">All</div>`;
+  SUBJECTS.forEach(s => {
+    let comp = TOPICS.filter(x=>x[0]===s).every(([ss,t])=>{ let st=topicState(key(ss,t)); return st&&st.phase==='active'&&st.revisions.length>=spacing.length; });
+    html += `<div class="subject-pill ${comp?'comp':''} ${selectedSubjectFilter===s?'active':''}" onclick="setFilter('${esc(s)}')">${s.split(' ')[0]}</div>`;
+  });
+  document.getElementById('subjectPills').innerHTML = html;
+}
+function setFilter(s) { selectedSubjectFilter=s; setupSubjectPills(); renderAll(); }
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderStats() {
+  // Exam countdown ring
+  let td = todayStr();
+  let ringHtml = '';
+  if(examDate) {
+    let dLeft = daysBetween(td, examDate);
+    let total = 120; // ~4 months
+    let pct = Math.max(0,Math.min(1, dLeft/total));
+    let r=30, circ=2*Math.PI*r;
+    let dash = circ*pct;
+    ringHtml = `<div class="ring-wrap">
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle class="ring-track" cx="36" cy="36" r="${r}"/>
+        <circle class="ring-fill" cx="36" cy="36" r="${r}" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-text"><div class="ring-num">${Math.max(0,dLeft)}</div><div class="ring-unit">DAYS LEFT</div></div>
+    </div>
+    <div><div style="font-size:16px;font-weight:800">ESE 2025</div><div style="font-size:12px;color:#4b5563;margin-top:4px">${fmt(examDate)} · Keep grinding</div></div>`;
+  } else {
+    ringHtml = `<div style="font-size:13px;color:#4b5563">Set exam date in settings →</div>`;
+  }
+  document.getElementById('examRing').innerHTML = ringHtml;
+
+  // Overall
+  let total=0,done=0;
+  TOPICS.forEach(([s,t])=>{
+    let k=key(s,t); let st=topicState(k); if(!st||st.phase!=='active') return;
+    total+=spacing.length; done+=Math.min(st.revisions.length,spacing.length);
+  });
+  let pct=total?Math.round(done/total*100):0;
+  document.getElementById('overallPct').textContent=pct+'%';
+  document.getElementById('overallBar').style.width=pct+'%';
+  document.getElementById('overallText').textContent=`${done} of ${total} revision slots done across active topics`;
+
+  // Activity dots
+  let dots=''; let day=addDays(td,-13);
+  for(let i=0;i<14;i++){
+    let d=addDays(td,i-13);
+    let entry=activityLog.find(x=>x.date===d);
+    let cnt=entry?.count||0;
+    dots+=`<div class="streak-dot ${cnt>0?'hit':''} ${d===td?'today':''}" title="${d}: ${cnt} revisions">${cnt>0?cnt:''}</div>`;
+  }
+  document.getElementById('streakDots').innerHTML=dots;
+
+  // By subject
+  let html='';
+  SUBJECTS.forEach(s=>{
+    let ts=TOPICS.filter(x=>x[0]===s);
+    let tot=0,dn=0,act=0;
+    ts.forEach(([ss,t])=>{
+      let k=key(ss,t); let st=topicState(k); if(!st||st.phase!=='active') return;
+      act++; tot+=spacing.length; dn+=Math.min(st.revisions.length,spacing.length);
+    });
+    if(!act) return;
+    let p=tot?Math.round(dn/tot*100):0;
+    html+=`<div class="card" style="margin-bottom:8px">
+      <div class="topline"><span style="font-size:13px;font-weight:700">${s}</span><span style="font-size:12px;font-weight:800;color:#818cf8">${p}%</span></div>
+      <div class="prog-wrap"><div class="prog-fill prog-purple" style="width:${p}%"></div></div>
+      <div style="font-size:10px;color:#4b5563;margin-top:5px">${dn}/${tot} · ${act} topics active</div>
+    </div>`;
+  });
+  document.getElementById('subjectStats').innerHTML=html||'<div class="empty" style="font-size:12px">Add chapters to see stats</div>';
+
+  // Load spacing input
+  document.getElementById('spacingInput').value=spacing.join(',');
+  if(examDate) document.getElementById('examDateInput').value=examDate;
+
+  renderStorageStatus();
+}
+
+// ── HEADER ────────────────────────────────────────────────────────────────────
+function renderHeader() {
+  document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  let td=todayStr();
+  if(examDate) {
+    let d=daysBetween(td,examDate);
+    document.getElementById('examCountdown').innerHTML=`
+      <div><div class="num" style="font-size:32px;font-weight:900;color:#818cf8">${d}</div><div style="font-size:11px;color:#4b5563">days to ESE</div></div>
+      <div class="progress-wrap">
+        <div style="font-size:12px;font-weight:700;color:#d1d5db">Keep the streak going 🔥</div>
+        <div class="days-bar-bg"><div class="days-bar-fill" style="width:${Math.max(5,Math.min(100,100-d/120*100))}%"></div></div>
+        <div style="font-size:10px;color:#4b5563;margin-top:4px">Syllabus ends Nov · Exam ${examDate?fmt(examDate):''}</div>
+      </div>`;
+  } else {
+    document.getElementById('examCountdown').innerHTML=`<div style="font-size:12px;color:#4b5563">Set exam date in Progress tab</div>`;
+  }
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openAddModal() {
+  let sel=document.getElementById('modalSubject');
+  sel.innerHTML='';
+  ACTIVE_SUBJECTS.forEach(s=>{ let o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+  document.getElementById('modalDate').value=todayStr();
+  populateTopics();
+  document.getElementById('addModal').classList.add('open');
+}
+function closeModal(){ document.getElementById('addModal').classList.remove('open'); }
+function populateTopics() {
+  let s=document.getElementById('modalSubject').value;
+  let ts=TOPICS.filter(x=>x[0]===s);
+  let html=ts.map(([ss,t])=>{
+    let k=key(ss,t); let exists=!!db[k];
+    return `<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#1a1d27;border-radius:9px;cursor:pointer">
+      <input type="checkbox" value="${esc(t)}" ${exists?'checked disabled':''} style="width:16px;height:16px;accent-color:#6366f1">
+      <span style="font-size:13px;flex:1">${t}</span>
+      ${exists?'<span style="font-size:10px;color:#6366f1">Added</span>':''}
+    </label>`;
+  }).join('');
+  document.getElementById('topicCheckboxes').innerHTML=html;
+}
+function addChapters() {
+  let s=document.getElementById('modalSubject').value;
+  let d=document.getElementById('modalDate').value;
+  if(!d) return alert('Pick a date');
+  let checked=[...document.querySelectorAll('#topicCheckboxes input:checked:not(:disabled)')].map(x=>x.value);
+  if(!checked.length) return alert('Select at least one topic');
+  checked.forEach(t=>{ let k=key(s,t); if(!db[k]) db[k]={completedOn:d,revisions:[],status:'grace'}; });
+  save(); closeModal(); renderAll2();
+  alert(`✅ Added ${checked.length} topic${checked.length>1?'s':''}!\n\n3-day focus window starts now.\nSpaced revision begins in 13 days.`);
+}
+
+// ── DETAIL MODAL ──────────────────────────────────────────────────────────────
+function showDetail(s,t) {
+  let k=key(s,t); let st=topicState(k);
+  document.getElementById('detailTitle').textContent=t;
+  document.getElementById('detailSub').textContent=s;
+  let body='';
+  if(!st){body=`<div class="empty" style="padding:20px 0">Not added yet. Go to Chapters tab to add.</div>`;}
+  else{
+    let nd=nextRevDate(k);
+    body=`<div style="display:grid;gap:10px">
+      <div class="card card-accent">
+        <div style="font-size:11px;color:#4b5563;margin-bottom:4px">STATUS</div>
+        <div style="font-weight:700;font-size:15px">${st.phase==='grace'?'Focus Window (3 days)':st.phase==='cooldown'?'Cooldown (10 days)':'Active Revision'}</div>
+        <div style="font-size:12px;color:#818cf8;margin-top:3px">Completed on ${fmt(st.completedOn)}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#4b5563;margin-bottom:8px">REVISION HISTORY (${st.revisions.length}/${spacing.length})</div>
+        ${st.revisions.map((d,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1e2130;font-size:13px"><span style="color:#818cf8">R${i+1}</span><span>${fmt(d)}</span></div>`).join('')||'<div style="font-size:12px;color:#4b5563">No revisions yet</div>'}
+        ${nd?`<div style="margin-top:8px;font-size:12px;color:#fbbf24">Next due: ${fmt(nd)}</div>`:''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('detailBody').innerHTML=body;
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetailModal(){ document.getElementById('detailModal').classList.remove('open'); }
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function saveSpacing() {
+  let v=document.getElementById('spacingInput').value.split(',').map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)&&x>=0);
+  if(!v.length) return alert('Enter e.g. 1,7,21,45,90');
+  spacing=v; localStorage.setItem('ese_spacing2',JSON.stringify(v)); renderAll2();
+  alert('Spacing saved: '+v.join(' → ')+' days');
+}
+function saveExamDate() {
+  examDate=document.getElementById('examDateInput').value;
+  localStorage.setItem('ese_exam',examDate); renderHeader(); renderStats();
+}
+function renderStorageStatus() {
+  try {
+    let keys = Object.keys(db).length;
+    let revTotal = Object.values(db).reduce((a,r)=>a+r.revisions.length,0);
+    let raw = localStorage.getItem('ese_db2')||'{}';
+    let sizeKB = (new Blob([raw]).size/1024).toFixed(1);
+    let el = document.getElementById('storageStatus');
+    let det = document.getElementById('storageDetail');
+    if(el) el.textContent = '✅ Saved to device';
+    if(det) det.textContent = `${keys} topics tracked · ${revTotal} total revisions · ${sizeKB} KB stored`;
+  } catch(e) {
+    let el = document.getElementById('storageStatus');
+    if(el) { el.textContent='⚠️ Storage issue'; el.style.color='#fca5a5'; }
+  }
+}
+
+function exportData() {
+  let blob=new Blob([JSON.stringify({db,spacing,examDate,activityLog},null,2)],{type:'application/json'});
+  let url=URL.createObjectURL(blob); let a=document.createElement('a');
+  a.href=url; a.download='ese_revision_backup_'+todayStr()+'.json'; a.click(); URL.revokeObjectURL(url);
+}
+function importData() { document.getElementById('importFile').click(); }
+function handleImport(evt) {
+  let file = evt.target.files[0]; if(!file) return;
+  let r = new FileReader();
+  r.onload = e => {
+    try {
+      let data = JSON.parse(e.target.result);
+      if(!data.db) return alert('Invalid backup file.');
+      if(!confirm('This will REPLACE all current data with the backup. Continue?')) return;
+      db = data.db; spacing = data.spacing||spacing; examDate = data.examDate||examDate; activityLog = data.activityLog||activityLog;
+      localStorage.setItem('ese_db2', JSON.stringify(db));
+      localStorage.setItem('ese_spacing2', JSON.stringify(spacing));
+      localStorage.setItem('ese_exam', examDate);
+      localStorage.setItem('ese_activity', JSON.stringify(activityLog));
+      renderAll2(); alert('✅ Data restored successfully!');
+    } catch(err) { alert('Failed to parse backup: '+err.message); }
+  };
+  r.readAsText(file);
+  evt.target.value='';
+}
+function resetData() {
+  if(!confirm('Delete ALL revision records? This cannot be undone.')) return;
+  db={}; activityLog=[]; localStorage.setItem('ese_db2','{}'); localStorage.setItem('ese_activity','[]');
+  renderAll2(); alert('All records cleared.');
+}
+
+// ── MASTER RENDER ─────────────────────────────────────────────────────────────
+function renderAll2() {
+  renderHeader(); renderToday(); renderChapters(); setupSubjectPills(); renderAll(); renderStats();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function showTab(tab,btn) {
+  ['today','chapters','all','stats'].forEach(x=>document.getElementById(x+'Tab').classList.add('hide'));
+  document.getElementById(tab+'Tab').classList.remove('hide');
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderAll2();
+</script>
+</body>
+</html>
